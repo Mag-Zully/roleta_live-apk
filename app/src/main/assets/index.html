@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Roleta com Stats Completa — Live TikTok 1080x1920</title>
+  <script src="js/confetti.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tailwind.css">
+</head>
+<body>
+
+  <button id="toggle-panel-btn" title="Mostrar/Esconder Painel (Tecla H)"
+    class="fixed top-3 left-3 z-50 px-3 py-1.5 rounded-full bg-black/75 hover:bg-rose-600/90 border border-white/15 text-xs font-bold tracking-wide text-white/90 transition flex items-center gap-1.5 shadow-lg">
+    <span>⚙️ Painel</span>
+    <span class="text-[10px] opacity-65">[H]</span>
+  </button>
+
+  <div id="app-layout">
+    <div id="stage-viewport">
+      <!-- 1080x1920 VERTICAL STAGE -->
+      <div id="stage-1080" class="stage-bg-dotted select-none flex flex-col justify-between px-6 pt-[90px] pb-6 gap-3">
+        <!-- AMBIENT AURORA GLOWS -->
+
+        <!-- 1. TOPO: TOP 3 RANK + REGRAS -->
+        <div class="grid grid-cols-[1.12fr_0.88fr] gap-4 z-20">
+          <div class="bg-black/80 border-2 border-amber-500/55 rounded-3xl p-4 shadow-[0_0_32px_rgba(245,158,11,0.2)]">
+            <div class="flex items-center justify-center gap-2 mb-2 pb-1.5 border-b border-amber-500/30">
+              <span class="text-2xl">🏆</span>
+              <h2 class="font-cinzel text-2xl font-black tracking-wide text-amber-400 text-center">TOP 3 MAIS FORTES</h2>
+            </div>
+            <div id="top3-list" class="flex flex-col gap-2"></div>
+          </div>
+
+          <div class="flex flex-col justify-between gap-2 bg-gradient-to-br from-purple-950/75 to-black/85 border-2 border-purple-500/45 rounded-3xl p-4">
+            <div class="flex items-center justify-between pb-1.5 border-b border-white/10">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="live-dot" class="w-3.5 h-3.5 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+                <span id="watermark-handle" class="text-2xl font-black text-white truncate">@goeuntakata</span>
+              </div>
+              <span class="text-xs font-black uppercase px-2.5 py-0.5 rounded-full bg-rose-600/45 border border-rose-400 text-rose-100 shrink-0">AUTO</span>
+            </div>
+
+            <div class="flex flex-col gap-2 flex-1 justify-center">
+              <div class="flex items-center gap-3 bg-white/10 px-3.5 py-2 rounded-2xl">
+                <span class="text-2xl shrink-0">💬</span>
+                <div class="text-xl font-black text-white leading-tight">Digite <span class="text-amber-300">"roleta"</span></div>
+              </div>
+              <div class="flex items-center gap-3 bg-rose-950/70 border border-rose-500/50 px-3.5 py-2 rounded-2xl">
+                <span class="text-2xl shrink-0">🌹</span>
+                <div class="text-xl font-black text-rose-100 leading-tight">Rosa = <span class="text-amber-300">FURA FILA</span></div>
+              </div>
+              <div class="flex items-center gap-3 bg-emerald-950/70 border border-emerald-500/50 px-3.5 py-2 rounded-2xl">
+                <span class="text-2xl shrink-0">➕</span>
+                <div class="text-xl font-black text-emerald-100 leading-tight">Seguir = <span class="text-emerald-300">2x PODER</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. MEIO: DESAFIANTE + STATS AO VIVO + ROLETA + RESULTADO -->
+        <div class="flex-1 flex flex-col items-center justify-between z-10 min-h-0">
+
+          <!-- Desafiante + 5 Live Stats Bar -->
+          <div class="w-full bg-gradient-to-r from-rose-950/85 via-black/85 to-purple-950/85 border-2 border-rose-500/45 rounded-3xl px-5 py-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="relative shrink-0">
+                  <img id="active-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e11d48'/%3E%3Cstop offset='100%25' stop-color='%239333ea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='64' font-size='48' text-anchor='middle' fill='white'%3E⚔️%3C/text%3E%3C/svg%3E"
+                    alt="Avatar" class="w-16 h-16 rounded-full object-cover border-4 border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.5)]" />
+                  <span id="active-badge-icon" class="absolute -bottom-1 -right-1 text-lg">🎮</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span id="active-bonus-badge" class="hidden px-2 py-0.5 rounded-full text-xs font-black uppercase bg-emerald-500/30 border border-emerald-400 text-emerald-200">⚡ 2x SEGUIDOR</span>
+                    <span id="active-vip-badge" class="hidden px-2 py-0.5 rounded-full text-xs font-black uppercase bg-rose-500/35 border border-rose-400 text-rose-100">🌹 VIP</span>
+                    <span id="active-meta-tag" class="text-sm font-bold text-purple-300 truncate">Pronto</span>
+                  </div>
+                  <div id="active-username" class="text-4xl font-black text-white truncate">@aguardando</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0 pl-3">
+                <div id="step-counter" class="text-3xl font-black text-amber-400 leading-none">R1 / 21</div>
+                <div class="w-32 h-2 bg-white/10 rounded-full overflow-hidden mt-2">
+                  <div id="step-progress-bar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-purple-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5 LIVE ATTRIBUTES PILLS -->
+            <div class="grid grid-cols-5 gap-2 mt-2.5 pt-2.5 border-t border-white/10 text-center">
+              <div class="bg-black/45 rounded-xl py-1 px-2 border border-rose-500/30">
+                <div class="text-[11px] font-black text-rose-400">FOR</div>
+                <div id="live-stat-FOR" class="text-2xl font-black text-white leading-tight">0</div>
+              </div>
+              <div class="bg-black/45 rounded-xl py-1 px-2 border border-amber-500/30">
+                <div class="text-[11px] font-black text-amber-400">RES</div>
+                <div id="live-stat-RES" class="text-2xl font-black text-white leading-tight">0</div>
+              </div>
+              <div class="bg-black/45 rounded-xl py-1 px-2 border border-sky-500/30">
+                <div class="text-[11px] font-black text-sky-400">VEL</div>
+                <div id="live-stat-VEL" class="text-2xl font-black text-white leading-tight">0</div>
+              </div>
+              <div class="bg-black/45 rounded-xl py-1 px-2 border border-purple-500/30">
+                <div class="text-[11px] font-black text-purple-400">QI</div>
+                <div id="live-stat-QI" class="text-2xl font-black text-white leading-tight">0</div>
+              </div>
+              <div class="bg-black/45 rounded-xl py-1 px-2 border border-emerald-500/30">
+                <div class="text-[11px] font-black text-emerald-400">COM</div>
+                <div id="live-stat-COM" class="text-2xl font-black text-white leading-tight">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category Title -->
+          <div class="text-center w-full">
+            <div id="category-subtitle" class="text-xl font-extrabold uppercase tracking-[0.2em] text-purple-300">ROLETA 1 DE 21</div>
+            <h1 id="category-title" class="font-cinzel text-5xl font-black text-white drop-shadow-[0_4px_18px_rgba(225,29,72,0.85)] mt-0.5">
+              AGUARDANDO JOGADOR
+            </h1>
+            <div id="substep-badge" class="text-lg font-black text-amber-300 min-h-[24px]"></div>
+          </div>
+
+          <!-- HUGE CENTER ROULETTE WHEEL (770x770) -->
+          <div id="wheel-container" class="relative w-[770px] h-[770px] flex items-center justify-center">
+            <div id="wheel-shockwave-layer" class="absolute inset-0 pointer-events-none z-25 flex items-center justify-center"></div>
+            <div id="wheel-pointer" class="absolute -top-6 left-1/2 -translate-x-1/2 z-30 drop-shadow-[0_8px_20px_rgba(251,191,36,0.9)]">
+              <svg width="72" height="72" viewBox="0 0 64 64">
+                <polygon points="32,60 8,10 56,10" fill="#e11d48" stroke="#fbbf24" stroke-width="4" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <div class="w-[756px] h-[756px] rounded-full p-2.5 bg-gradient-to-br from-rose-600 via-amber-400 to-purple-600 wheel-glow flex items-center justify-center">
+              <canvas id="roulette-canvas" width="736" height="736" class="rounded-full bg-[#09070f]"></canvas>
+            </div>
+
+            <div class="absolute w-[212px] h-[212px] rounded-full bg-[#050308] border-[6px] border-amber-400 shadow-[0_0_45px_rgba(0,0,0,0.95)] flex flex-col items-center justify-center z-20">
+              <span class="text-xl font-black tracking-[0.2em] text-rose-400 uppercase">PODER</span>
+              <span id="total-power-display" class="text-8xl font-black text-white leading-none">0</span>
+              <span id="current-rank-preview" class="text-base font-black tracking-widest uppercase text-amber-300 mt-1">RANK F</span>
+            </div>
+
+            <div id="floating-power-layer" class="absolute inset-0 pointer-events-none z-30"></div>
+          </div>
+
+          <!-- Result & Bonus Box -->
+          <div id="result-box" class="w-full bg-black/85 border-2 border-purple-500/45 rounded-3xl px-6 py-3.5 transition-all duration-300">
+            <div class="flex items-center justify-between mb-1">
+              <span id="result-rarity-badge" class="px-4 py-1 rounded-full border text-lg font-black uppercase tracking-wider rarity-Comum">
+                PRONTO PARA GIRAR
+              </span>
+              <span id="result-bonus-text" class="text-xl font-black text-amber-300">—</span>
+            </div>
+            <div id="result-main-text" class="text-5xl font-black text-white tracking-tight leading-tight truncate">
+              Digite "roleta" no chat!
+            </div>
+            <p id="result-lore-text" class="text-2xl text-slate-200 font-semibold leading-snug mt-0.5 truncate">
+              Rosa 🌹 fura a fila • Seguir = 2x Poder!
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. BAIXO: FILA DA ROLETA -->
+        <div class="bg-black/80 border-2 border-white/15 rounded-3xl px-5 py-3 z-20">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-2xl font-black uppercase tracking-wider text-amber-400">📋 Fila da Roleta</span>
+            <span id="queue-count-badge" class="text-base font-black px-3.5 py-0.5 rounded-full bg-purple-600/55 text-purple-100">0 esperando</span>
+          </div>
+          <div id="stage-queue-list" class="grid grid-cols-2 gap-2.5 text-2xl font-extrabold text-slate-100 min-h-[84px]">
+            <div class="col-span-2 text-slate-400 text-lg italic flex items-center justify-center">
+              Digite "roleta" no chat ou mande 🌹 para furar a fila!
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- STATUS COMPLETO FINAL DO PERSONAGEM (1080x1920)           -->
+        <!-- ========================================================= -->
+        <div id="character-card-overlay" class="absolute inset-0 bg-[#07040f] z-40 hidden flex-col justify-between p-8 pt-[96px]">
+          <!-- Header -->
+          <div class="flex items-center justify-between border-b-2 border-amber-500/40 pb-4">
+            <div class="flex items-center gap-4 min-w-0">
+              <img id="card-avatar" src="" alt="Avatar" class="w-24 h-24 rounded-full object-cover border-4 border-amber-400 shadow-[0_0_32px_rgba(251,191,36,0.55)] shrink-0" />
+              <div class="min-w-0">
+                <div id="card-title" class="text-xl font-black uppercase tracking-wider text-rose-400 truncate">TÍTULO</div>
+                <div id="card-username" class="text-4xl font-black text-white truncate">@jogador</div>
+                <div id="card-lineage-tag" class="text-lg font-bold text-purple-300 truncate">Raça • Idade • Tamanho</div>
+              </div>
+            </div>
+            <div class="flex flex-col items-center justify-center bg-gradient-to-br from-rose-900/90 to-purple-900/90 border-4 border-amber-400 rounded-3xl px-6 py-2.5 shrink-0 shadow-[0_0_35px_rgba(251,191,36,0.45)]">
+              <span class="text-xs font-black uppercase tracking-widest text-amber-200">RANK</span>
+              <span id="card-rank" class="font-cinzel text-6xl font-black text-amber-400 leading-none">SSS</span>
+              <span id="card-power" class="text-xl font-black text-white mt-0.5">115 PODER</span>
+            </div>
+          </div>
+
+          <!-- 5 Attributes Bars -->
+          <div class="bg-white/[0.04] border border-white/15 rounded-3xl p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xl font-black uppercase tracking-wider text-amber-400">Status Completo</span>
+              <span id="card-bonus-pill" class="hidden px-3 py-0.5 rounded-full text-sm font-black uppercase bg-emerald-500/30 border border-emerald-400 text-emerald-200">⚡ BÔNUS 2x SEGUIDOR</span>
+            </div>
+            <div id="card-stats-bars" class="flex flex-col gap-2"></div>
+          </div>
+
+          <!-- Powers & Conquests -->
+          <div class="flex-1 bg-gradient-to-b from-purple-950/40 to-rose-950/30 border border-purple-500/40 rounded-3xl p-5 overflow-hidden flex flex-col gap-3">
+            <div>
+              <div class="text-lg font-black uppercase tracking-wider text-amber-300 mb-1.5">⚡ Poderes Conquistados</div>
+              <div id="card-powers-list" class="flex flex-wrap gap-2 text-base font-bold"></div>
+            </div>
+            <div class="border-t border-white/10 pt-3 flex-1 overflow-hidden">
+              <div class="text-lg font-black uppercase tracking-wider text-rose-300 mb-1.5">📜 Resumo da Jornada</div>
+              <div id="card-conquests" class="grid grid-cols-1 gap-1.5 text-lg font-semibold text-slate-100"></div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="flex items-center justify-between pt-2 text-xl font-black text-slate-300">
+            <span id="card-footer-handle">@goeuntakata • Status Final</span>
+            <span id="card-next-countdown" class="text-amber-400">Próximo em 8s...</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CONTROL PANEL -->
+    <aside id="control-panel">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between bg-black/40">
+        <div>
+          <h2 class="text-base font-black text-white tracking-wide flex items-center gap-2">
+            <span>🎮</span> PAINEL DA LIVE
+          </h2>
+          <p class="text-[11px] text-slate-400">21 Roletas • Stats Completos</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="mute-btn" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">🔊 Som</button>
+          <button id="close-panel-btn" class="px-2.5 py-1.5 rounded-lg bg-rose-600/30 hover:bg-rose-600 text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 border-b border-white/10 text-xs font-bold">
+        <button data-tab="controls" class="tab-btn py-2.5 bg-purple-600/30 text-amber-300 border-b-2 border-amber-400">Controles</button>
+        <button data-tab="tokens" class="tab-btn py-2.5 text-slate-400 hover:text-white">Tokens & Live</button>
+        <button data-tab="queue" class="tab-btn py-2.5 text-slate-400 hover:text-white">Fila & Rank</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+        <div id="tab-controls" class="tab-pane space-y-3.5">
+          <div class="p-3.5 rounded-xl bg-gradient-to-r from-rose-950/60 to-purple-950/60 border border-rose-500/40 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-black text-white">🤖 Modo Live Automático</div>
+                <div class="text-[11px] text-slate-300">Puxa a fila e gira sozinho</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="autoplay-toggle" class="sr-only peer" checked />
+                <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+              </label>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-300 font-semibold">Velocidade:</span>
+              <select id="speed-select" class="bg-black/60 border border-white/20 rounded-lg px-2 py-1 text-white font-bold">
+                <option value="normal">Normal</option>
+                <option value="fast" selected>Rápido (Ideal Live)</option>
+                <option value="turbo">Turbo</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-white/10">
+              <span class="text-slate-300">Auto-Demo se fila vazia:</span>
+              <input type="checkbox" id="autodemo-toggle" class="w-4 h-4 accent-amber-400" />
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-white/10">
+              <span class="text-slate-300 font-semibold">🎵 Música de Fundo (Lofi Ação):</span>
+              <button id="bgm-toggle-btn" class="px-3 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-black text-[11px] transition">
+                🎵 Tocando
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2">
+            <button id="sim-rose-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-black text-xs shadow-lg transition">
+              🌹 SIMULAR ROSA (Fura a Fila VIP)
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="sim-chat-btn" class="py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition">
+                💬 Simular "roleta"
+              </button>
+              <button id="sim-follow-btn" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                ➕ Simular Seguidor 2x
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Adicionar Manual</div>
+            <input id="manual-username" type="text" placeholder="@username" class="w-full px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-sm text-white" />
+            <input id="manual-avatar" type="url" placeholder="URL da foto (opcional)" class="w-full px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-sm text-white" />
+            <button id="manual-add-btn" class="w-full py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs">+ Adicionar à Fila</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="spin-btn" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs">🎡 GIRAR [Espaço]</button>
+            <button id="next-wheel-btn" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">⏭️ PRÓXIMA</button>
+            <button id="skip-to-card-btn" class="py-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 text-white font-bold text-xs">⚡ PULAR P/ FINAL</button>
+            <button id="next-player-btn" class="py-2 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold text-xs">👤 PRÓXIMO [N]</button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white">Fundo Transparente (OBS)</div>
+              <div class="text-[10px] text-slate-400">Remove o fundo pontilhado</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="obs-transparent-toggle" class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-rose-500 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+
+          <button id="reset-all-btn" class="w-full py-2 rounded-xl bg-red-950/70 hover:bg-red-800 border border-red-500/40 text-red-200 font-bold text-xs">
+            🗑️ RESETAR RANKING [R]
+          </button>
+        </div>
+
+        <div id="tab-tokens" class="tab-pane hidden space-y-3">
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200 leading-relaxed">
+            Abrindo por <strong>http://127.0.0.1:8080</strong> (Termux/server.js), o WebSocket conecta automaticamente!
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-300">Seu @ do TikTok</label>
+            <input id="cfg-tiktok-handle" type="text" value="@goeuntakata" class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-sm text-white" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-300">WebSocket URL</label>
+            <input id="cfg-tikfinity-ws" type="text" placeholder="ws://127.0.0.1:21213" class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-sm text-white" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-300">TikFinity Token (Opcional)</label>
+            <input id="cfg-tikfinity-token" type="password" class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-sm text-white" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-300">Presente Fura-Fila</label>
+            <input id="cfg-gift-filter" type="text" value="Rose,Rosa" class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-sm text-white" />
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button id="save-tokens-btn" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs">💾 Salvar</button>
+            <button id="connect-ws-btn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">🔌 Conectar</button>
+          </div>
+          <div class="p-2.5 rounded-lg bg-black/60 border border-white/10 text-xs flex items-center justify-between">
+            <span class="text-slate-400">Status WebSocket:</span>
+            <span id="ws-status-text" class="font-bold text-amber-400">Desconectado</span>
+          </div>
+        </div>
+
+        <div id="tab-queue" class="tab-pane hidden space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase text-amber-400">Fila Completa</span>
+              <button id="clear-queue-btn" class="text-[11px] text-rose-400 hover:underline">Limpar fila</button>
+            </div>
+            <div id="panel-queue-list" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div class="border-t border-white/10 pt-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase text-amber-400">Ranking Salvo (Top 3)</span>
+              <button id="panel-reset-rank-btn" class="text-[11px] text-rose-400 hover:underline">Zerar</button>
+            </div>
+            <div id="panel-rank-list" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] pointer-events-none"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/roulette.js"></script>
+  <script src="js/live_ws.js"></script>
+  
+</body>
+</html>
