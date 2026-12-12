@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer Gold Ring -->
+    <path android:fillColor="#FBBF24" android:pathData="M54,20A34,34 0,1 1,53.99 20Z" />
+    <!-- Inner Wheel Segments -->
+    <path android:fillColor="#E11D48" android:pathData="M54,54 L54,24 A30,30 0,0 1,84 54 Z" />
+    <path android:fillColor="#7E22CE" android:pathData="M54,54 L84,54 A30,30 0,0 1,54 84 Z" />
+    <path android:fillColor="#2563EB" android:pathData="M54,54 L54,84 A30,30 0,0 1,24 54 Z" />
+    <path android:fillColor="#D97706" android:pathData="M54,54 L24,54 A30,30 0,0 1,54 24 Z" />
+    <!-- Divider lines -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:pathData="M54,24 L54,84 M24,54 L84,54" />
+    <!-- Center Hub -->
+    <path android:fillColor="#090412" android:strokeColor="#FBBF24" android:strokeWidth="3"
+        android:pathData="M54,42A12,12 0,1 1,53.99 42Z" />
+    <!-- Center Star / Crown -->
+    <path android:fillColor="#FDE047"
+        android:pathData="M54,46 L56,51 L61,51 L57,54 L58.5,59 L54,56 L49.5,59 L51,54 L47,51 L52,51 Z" />
+    <!-- Top Pointer -->
+    <path android:fillColor="#F43F5E" android:strokeColor="#FDE047" android:strokeWidth="1.5"
+        android:pathData="M48,14 L60,14 L54,25 Z" />
+</vector>

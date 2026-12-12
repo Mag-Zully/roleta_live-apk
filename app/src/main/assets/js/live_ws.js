@@ -24,12 +24,20 @@
           }
           return;
         }
+        if (eventType === 'pvp_dino') {
+          const user = data.uniqueId || data.nickname || data.username || 'espectador';
+          queuePvpEvent(user);
+          return;
+        }
         if (eventType === 'gift' || data.giftName || data.gift_name) {
           const giftName = (data.giftName || data.gift_name || '').toLowerCase();
+          const user = data.uniqueId || data.nickname || data.username || 'espectador';
+          if (giftName.includes('dino')) {
+            queuePvpEvent(user);
+          }
           const filters = (config.giftFilter || '*').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
           const match = filters.includes('*') || filters.some(f => giftName.includes(f));
           if (match) {
-            const user = data.uniqueId || data.nickname || data.username || 'espectador';
             enqueuePlayer(user, data.profilePictureUrl || data.avatar || '', { priority: true, isFollower: !!data.isFollower });
           }
         }
@@ -177,6 +185,15 @@
       document.getElementById('sim-follow-btn').addEventListener('click', () => {
         grantFollowerBonus(currentPlayer ? currentPlayer.username : (queue[0]?.username || '@yuzuki_kun'));
       });
+      document.getElementById('sim-dino-btn')?.addEventListener('click', () => {
+        queuePvpEvent('@espectador_vip');
+      });
+      document.getElementById('panel-clear-sss-btn')?.addEventListener('click', () => {
+        sssHallOfFame = [];
+        safeSetStorage(STORAGE_SSS_KEY, sssHallOfFame);
+        renderSssHallOfFame();
+        showToast('Fichas SSS limpas!', 'info');
+      });
       document.getElementById('manual-add-btn').addEventListener('click', () => {
         const u = document.getElementById('manual-username').value;
         const av = document.getElementById('manual-avatar').value;
@@ -250,6 +267,7 @@
       checkUrlParams();
       applyConfigToUI();
       renderTop3();
+      renderSssHallOfFame();
       renderQueue();
       renderHeaderStep();
       if (config.tikfinityWs) connectTikFinityWS(true);

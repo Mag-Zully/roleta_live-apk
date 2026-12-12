@@ -120,7 +120,7 @@
           <!-- Category Title -->
           <div class="text-center w-full">
             <div id="category-subtitle" class="text-xl font-extrabold uppercase tracking-[0.2em] text-purple-300">ROLETA 1 DE 21</div>
-            <h1 id="category-title" class="font-cinzel text-5xl font-black text-white drop-shadow-[0_4px_18px_rgba(225,29,72,0.85)] mt-0.5">
+            <h1 id="category-title" class="font-cinzel text-5xl big-cat-title font-black text-white drop-shadow-[0_4px_18px_rgba(225,29,72,0.85)] mt-0.5">
               AGUARDANDO JOGADOR
             </h1>
             <div id="substep-badge" class="text-lg font-black text-amber-300 min-h-[24px]"></div>
@@ -156,10 +156,10 @@
               </span>
               <span id="result-bonus-text" class="text-xl font-black text-amber-300">—</span>
             </div>
-            <div id="result-main-text" class="text-5xl font-black text-white tracking-tight leading-tight truncate">
+            <div id="result-main-text" class="text-5xl big-result-main font-black text-white tracking-tight leading-tight truncate">
               Digite "roleta" no chat!
             </div>
-            <p id="result-lore-text" class="text-2xl text-slate-200 font-semibold leading-snug mt-0.5 truncate">
+            <p id="result-lore-text" class="text-2xl big-result-lore text-slate-200 font-semibold leading-snug mt-0.5 truncate">
               Rosa 🌹 fura a fila • Seguir = 2x Poder!
             </p>
           </div>
@@ -171,7 +171,7 @@
             <span class="text-2xl font-black uppercase tracking-wider text-amber-400">📋 Fila da Roleta</span>
             <span id="queue-count-badge" class="text-base font-black px-3.5 py-0.5 rounded-full bg-purple-600/55 text-purple-100">0 esperando</span>
           </div>
-          <div id="stage-queue-list" class="grid grid-cols-2 gap-2.5 text-2xl font-extrabold text-slate-100 min-h-[84px]">
+          <div id="stage-queue-list" class="grid grid-cols-2 gap-2.5 text-2xl big-queue-text font-extrabold text-slate-100 min-h-[84px]">
             <div class="col-span-2 text-slate-400 text-lg italic flex items-center justify-center">
               Digite "roleta" no chat ou mande 🌹 para furar a fila!
             </div>
@@ -288,6 +288,9 @@
             <button id="sim-rose-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-black text-xs shadow-lg transition">
               🌹 SIMULAR ROSA (Fura a Fila VIP)
             </button>
+            <button id="sim-dino-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-black text-xs shadow-lg transition">
+              🦖 SIMULAR DINO 10🪙 (PvP Top Ranks)
+            </button>
             <div class="grid grid-cols-2 gap-2">
               <button id="sim-chat-btn" class="py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition">
                 💬 Simular "roleta"
@@ -372,6 +375,13 @@
               <button id="panel-reset-rank-btn" class="text-[11px] text-rose-400 hover:underline">Zerar</button>
             </div>
             <div id="panel-rank-list" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div class="border-t border-white/10 pt-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase text-rose-400">👑 Fichas Rank SSS Salvas</span>
+              <button id="panel-clear-sss-btn" class="text-[11px] text-slate-400 hover:underline">Limpar</button>
+            </div>
+            <div id="panel-sss-list" class="space-y-1.5 text-xs"></div>
           </div>
         </div>
       </div>

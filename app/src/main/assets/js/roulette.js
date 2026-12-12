@@ -13,6 +13,11 @@
       let autoTimers = [];
       let wsSocket = null;
       let wsReconnectTimer = null;
+      const STORAGE_SSS_KEY = 'roleta_stats_sss_hall_v1';
+      let sssHallOfFame = safeGetStorage(STORAGE_SSS_KEY, []);
+      let pvpQueue = [];
+      let activePvpMatch = null;
+      let isPvpMode = false;
 
       function clearAutoTimers() { autoTimers.forEach(t => clearTimeout(t)); autoTimers = []; }
       function scheduleAuto(fn, ms) { const id = setTimeout(fn, ms); autoTimers.push(id); return id; }
@@ -194,11 +199,11 @@
           ctx.rotate(start + sliceAngle / 2);
           ctx.textAlign = 'right';
           ctx.fillStyle = '#ffffff';
-          ctx.font = n <= 4 ? '900 34px Inter, sans-serif' : '900 26px Inter, sans-serif';
+          ctx.font = n <= 4 ? '900 40px Inter, sans-serif' : '900 31px Inter, sans-serif';
           ctx.shadowColor = 'rgba(0,0,0,0.98)';
           
-          const txt = item.label.length > 17 ? item.label.slice(0, 16) + '…' : item.label;
-          ctx.fillText(txt, radius - 22, 9);
+          const txt = item.label.length > 15 ? item.label.slice(0, 14) + '…' : item.label;
+          ctx.fillText(txt, radius - 20, 11);
           ctx.restore();
         });
 
@@ -248,15 +253,15 @@
           row.className = `flex items-center justify-between px-3 py-1.5 rounded-2xl border ${border} ${isNew ? 'animate-rank-up' : ''}`;
           row.innerHTML = `
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-2xl">${medal}</span>
+              <span class="text-3xl">${medal}</span>
               <div class="truncate">
-                <div class="text-xl font-black text-white truncate">${entry.username}</div>
-                <div class="text-xs font-bold text-purple-300 truncate">${entry.title || 'Guerreiro'}</div>
+                <div class="text-2xl font-black text-white truncate">${entry.username}</div>
+                <div class="text-sm font-bold text-purple-300 truncate">${entry.title || 'Guerreiro'}</div>
               </div>
             </div>
             <div class="text-right pl-2 shrink-0">
-              <div class="text-2xl font-black text-amber-400 leading-none">${entry.power}</div>
-              <div class="text-xs font-black text-rose-300">RANK ${entry.rank}</div>
+              <div class="text-3xl font-black text-amber-400 leading-none">${entry.power}</div>
+              <div class="text-sm font-black text-rose-300">RANK ${entry.rank}</div>
             </div>
           `;
           elTop3List.appendChild(row);
@@ -265,6 +270,37 @@
           pRow.className = 'flex items-center justify-between p-2 rounded-lg bg-white/5';
           pRow.innerHTML = `<span>${medal} <strong>${entry.username}</strong></span><span class="text-amber-400 font-bold">${entry.power} (${entry.rank})</span>`;
           panelRank.appendChild(pRow);
+        });
+      }
+
+      function renderSssHallOfFame() {
+        const box = document.getElementById('panel-sss-list');
+        if (!box) return;
+        box.innerHTML = '';
+        if (!sssHallOfFame.length) {
+          box.innerHTML = '<div class="text-slate-500 italic">Nenhuma ficha Rank SSS salva ainda.</div>';
+          return;
+        }
+        sssHallOfFame.forEach((entry, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2 rounded-lg bg-amber-500/10 border border-amber-400/30';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-black text-amber-300 truncate">👑 ${entry.username}</div>
+              <div class="text-[11px] text-slate-300 truncate">${entry.power} PWR • ${entry.title || entry.race || 'SSS'}</div>
+            </div>
+            <button data-sss-idx="${idx}" class="sss-dl-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-black text-[11px]">📥 Baixar</button>
+          `;
+          box.appendChild(row);
+        });
+        box.querySelectorAll('.sss-dl-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const entry = sssHallOfFame[Number(btn.dataset.sssIdx)];
+            if (entry && entry.playerSnapshot && entry.statsSnapshot) {
+              saveSssCard(entry.playerSnapshot, entry.statsSnapshot);
+              showToast(`📥 Baixando ficha SSS de ${entry.username}!`, 'success');
+            }
+          });
         });
       }
 
@@ -305,7 +341,11 @@
         const stepNum = (currentRouletteNum === '17_UNI' || currentRouletteNum === '17_CHAR') ? 17 : (currentRouletteNum === '9_WEAPON' ? 9 : (Number(currentRouletteNum) || 1));
         elStepProgress.style.width = `${(stepNum / 21) * 100}%`;
 
-        if (currentRouletteNum === '9_WEAPON') {
+        if (currentRouletteNum === 'PVP_DUEL') {
+          elStepCounter.textContent = '⚔️ PVP';
+          elCatSubtitle.textContent = 'DUELO DE TOP RANKS (DINO 10🪙)';
+          elCatTitle.textContent = activePvpMatch ? `${activePvpMatch.f1.username} VS ${activePvpMatch.f2.username}` : 'DUELO PVP';
+        } else if (currentRouletteNum === '9_WEAPON') {
           elStepCounter.textContent = 'R9 • ARMA';
           elCatSubtitle.textContent = 'ARSENAL DO PERSONAGEM';
           elCatTitle.textContent = 'QUAL É A SUA ARMA?';
@@ -318,6 +358,15 @@
           elStepCounter.textContent = 'R17 • ALIADO';
           elCatSubtitle.textContent = `UNIVERSO: ${uni.toUpperCase()}`;
           elCatTitle.textContent = 'COM QUEM VOCÊ SE ALIA?';
+        } else if (currentRouletteNum === '19_UNI') {
+          elStepCounter.textContent = 'R19 • INVASÃO';
+          elCatSubtitle.textContent = 'ESCOLHA O UNIVERSO PARA INVADIR';
+          elCatTitle.textContent = 'QUAL UNIVERSO INVADIR?';
+        } else if (currentRouletteNum === '20_CHAR') {
+          const uni = currentPlayer?.pendingFightUniverse || 'Naruto';
+          elStepCounter.textContent = 'R20 • INIMIGO';
+          elCatSubtitle.textContent = `INVASÃO: ${uni.toUpperCase()}`;
+          elCatTitle.textContent = 'QUEM VOCÊ VAI ENFRENTAR?';
         } else {
           elStepCounter.textContent = `R${currentRouletteNum} / 21`;
           elCatSubtitle.textContent = `ROLETA ${currentRouletteNum} DE 21`;
@@ -328,6 +377,9 @@
           elSubstepBadge.textContent = `⚡ Poder ${currentPlayer.powersRolled + 1} de ${currentPlayer.powersTotal}`;
         } else if (currentPlayer && currentRouletteNum === 16 && currentPlayer.journeyRounds > 0) {
           elSubstepBadge.textContent = `🌀 Jornada • Turno ${currentPlayer.journeyRounds + 1}`;
+        } else if (currentPlayer && currentRouletteNum === 21 && currentPlayer.pendingFight) {
+          const pf = currentPlayer.pendingFight;
+          elSubstepBadge.textContent = `⚔️ ${pf.winChance}% vitória (${pf.myEffective} vs ${pf.oppPower})`;
         } else {
           elSubstepBadge.textContent = '';
         }
@@ -344,7 +396,10 @@
         setTimeout(() => el.remove(), 1300);
       }
 
-      function pickWeightedItem(items) {
+      function pickWeightedItem(items, forceWeighted = false) {
+        if (!forceWeighted) {
+          return items[Math.floor(Math.random() * items.length)];
+        }
         const weights = items.map(it => it.customWeight ?? RARITY_WEIGHT[it.rarity] ?? 20);
         const totalW = weights.reduce((a, b) => a + b, 0);
         let r = Math.random() * totalW;
@@ -439,13 +494,74 @@
         if (!currentPlayer && config.autoPlay) pullNextPlayer();
       }
 
-      function pullNextPlayer() {
+      function queuePvpEvent(senderName = '@espectador') {
+        const cleanSender = normalizeHandle(senderName) || '@espectador';
+        pvpQueue.push({ sender: cleanSender });
+        showToast(`🦖 ${cleanSender} mandou Dino! PvP Top Ranks ativado!`, 'success');
+        if (!isSpinning && !showingCard && !currentPlayer && !isPvpMode) {
+          startPvpMatch(pvpQueue.shift());
+        }
+      }
+
+      function startPvpMatch(triggerInfo) {
         clearAutoTimers();
         if (spinAnimId) cancelAnimationFrame(spinAnimId);
         isSpinning = false;
         showingCard = false;
         elCardOverlay.classList.add('hidden');
         elCardOverlay.classList.remove('flex');
+
+        const pool = [...top3Ranking];
+        if (pool.length < 2) {
+          pool.push({ username: '@desafiante_x', power: 85, rank: 'S', title: 'Desafiante', avatar: '' });
+        }
+        if (pool.length < 2) {
+          pool.push({ username: '@guerreiro_z', power: 78, rank: 'A', title: 'Guerreiro', avatar: '' });
+        }
+        const idx1 = Math.floor(Math.random() * pool.length);
+        let idx2 = Math.floor(Math.random() * pool.length);
+        if (idx2 === idx1) idx2 = (idx1 + 1) % pool.length;
+        const f1 = pool[idx1];
+        const f2 = pool[idx2];
+
+        isPvpMode = true;
+        currentPlayer = null;
+        activePvpMatch = { f1, f2, sender: triggerInfo?.sender || '@live' };
+        currentRouletteNum = 'PVP_DUEL';
+
+        elActiveUsername.textContent = `${f1.username} VS ${f2.username}`;
+        elActiveAvatar.src = f1.avatar || makeAvatarSvg(f1.username);
+        elActiveMetaTag.textContent = `🦖 Dino PvP • Enviado por ${activePvpMatch.sender}`;
+        elActiveBonusBadge.classList.add('hidden');
+        elActiveVipBadge.classList.remove('hidden');
+        elActiveBadgeIcon.textContent = '⚔️';
+
+        elRarityBadge.className = 'px-4 py-1 rounded-full border text-lg font-black uppercase tracking-wider rarity-Mítico';
+        elRarityBadge.textContent = 'PVP TOP RANKS';
+        elBonusText.textContent = `${f1.power} vs ${f2.power}`;
+        elResultMain.textContent = `${f1.username} VS ${f2.username}`;
+        elResultLore.textContent = 'Girando a roleta de PvP dos Top Ranks!';
+        renderHeaderStep();
+
+        if (config.autoPlay) {
+          scheduleAuto(() => spinCurrentWheel(), 700 * getSpeedMultiplier());
+        }
+      }
+
+      function pullNextPlayer() {
+        clearAutoTimers();
+        if (spinAnimId) cancelAnimationFrame(spinAnimId);
+        isSpinning = false;
+        showingCard = false;
+        isPvpMode = false;
+        activePvpMatch = null;
+        elCardOverlay.classList.add('hidden');
+        elCardOverlay.classList.remove('flex');
+
+        if (pvpQueue.length > 0) {
+          startPvpMatch(pvpQueue.shift());
+          return;
+        }
 
         if (queue.length === 0) {
           currentPlayer = null;
@@ -501,7 +617,8 @@
       // =========================================================================
       function spinCurrentWheel() {
         if (isSpinning || showingCard) return;
-        if (!currentPlayer) {
+        if (!currentPlayer && !isPvpMode) {
+          if (pvpQueue.length > 0) { startPvpMatch(pvpQueue.shift()); return; }
           if (queue.length > 0) { pullNextPlayer(); return; }
           const randName = DEMO_NAMES[Math.floor(Math.random() * DEMO_NAMES.length)];
           enqueuePlayer(randName, '', { priority: false });
@@ -510,7 +627,7 @@
 
         isSpinning = true;
         const r = getRouletteConfig(currentRouletteNum);
-        const chosen = pickWeightedItem(r.items);
+        const chosen = pickWeightedItem(r.items, currentRouletteNum === 21);
         visibleWheelItems = buildVisibleWheel(r.items, chosen);
         const chosenIdx = visibleWheelItems.indexOf(chosen);
 
@@ -675,8 +792,8 @@
             nextNum = 18;
             loreDisplay = 'Vai treinar um atributo!';
           } else if (chosen.action === 'fight') {
-            nextNum = 19;
-            loreDisplay = 'Vai enfrentar oponentes!';
+            nextNum = '19_UNI';
+            loreDisplay = 'Vai invadir um universo! Escolhendo qual...';
           } else if (chosen.action === 'ally') {
             const wk = addWeakestStatBonus(2);
             bonusDisplay = `+2 ${wk}`;
@@ -717,18 +834,38 @@
             loreDisplay = `Treinou ${chosen.label} (+3 ${chosen.trainKey})! Voltando para a jornada.`;
             nextNum = 16;
           }
-        } else if (num === 19) {
-          currentPlayer.winComPending = chosen.winCom;
-          currentPlayer.meta.opponentsCount = chosen.label;
-          loreDisplay = chosen.winCom > 0 ? `+${chosen.winCom} COM se vencer!` : 'Duelo 1v1!';
-          nextNum = 20;
-        } else if (num === 20) {
-          currentPlayer.meta.opponentTier = chosen.label.split(' (')[0];
-          const oppPower = Math.floor(Math.random() * (chosen.maxPow - chosen.minPow + 1)) + chosen.minPow;
-          const myPower = getComputedStats(currentPlayer).total;
-          currentPlayer.pendingFight = { oppTier: currentPlayer.meta.opponentTier, oppPower, myPower };
-          loreDisplay = `Confronto: Seu Poder (${myPower}) vs ${currentPlayer.meta.opponentTier} (${oppPower})!`;
+        } else if (num === '19_UNI') {
+          currentPlayer.pendingFightUniverse = chosen.label;
+          loreDisplay = `Invadindo ${chosen.label}! Sorteando oponente...`;
+          nextNum = '20_CHAR';
+        } else if (num === '20_CHAR') {
+          const uni = currentPlayer.pendingFightUniverse || 'Naruto';
+          const oppPower = chosen.power || 70;
+          const myStats = getComputedStats(currentPlayer);
+          const powersBonus = (currentPlayer.powers?.length || 0) * 2;
+          const myEffective = myStats.total + powersBonus;
+          const diff = myEffective - oppPower;
+          const winChance = Math.max(8, Math.min(94, Math.round(50 + diff * 1.35)));
+          currentPlayer.meta.opponentTier = `${chosen.label} (${uni})`;
+          currentPlayer.pendingFight = {
+            oppTier: `${chosen.label} (${uni})`,
+            oppPower,
+            myPower: myStats.total,
+            myEffective,
+            winChance
+          };
+          loreDisplay = `${myEffective} Poder+Poderes vs ${chosen.label} (${oppPower}) → ${winChance}% chance!`;
           nextNum = 21;
+        } else if (num === 'PVP_DUEL') {
+          const winner = chosen.winner;
+          const loser = activePvpMatch && winner.username === activePvpMatch.f1.username ? activePvpMatch.f2 : activePvpMatch?.f1;
+          bonusDisplay = `🏆 ${winner.power} PWR`;
+          loreDisplay = `🏆 ${winner.username} venceu ${loser ? loser.username : 'o duelo'} no PvP!`;
+          showToast(`⚔️ ${winner.username} VENCEU O PVP!`, 'success');
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 120, spread: 90, origin: { y: 0.45 } });
+          }
+          nextNum = 'PVP_END';
         } else if (num === 21) {
           const fight = currentPlayer.pendingFight;
           currentPlayer.pendingFight = null;
@@ -762,7 +899,7 @@
         }
 
         // Update UI
-        elActiveMetaTag.textContent = `${currentPlayer.meta.race} • ${currentPlayer.meta.title}`;
+        elActiveMetaTag.textContent = currentPlayer ? `${currentPlayer.meta.race} • ${currentPlayer.meta.title}` : 'DUELO PVP TOP RANKS';
         updateLiveStatsUI();
         SoundEngine.playLanding(chosen.rarity);
 
@@ -816,8 +953,18 @@
       }
 
       function advanceStep() {
-        if (!currentPlayer || isSpinning || showingCard) return;
-        const next = currentPlayer.pendingNext ?? (currentRouletteNum + 1);
+        if ((!currentPlayer && !isPvpMode) || isSpinning || showingCard) return;
+        const next = isPvpMode ? 'PVP_END' : (currentPlayer.pendingNext ?? (currentRouletteNum + 1));
+        if (next === 'PVP_END') {
+          isPvpMode = false;
+          activePvpMatch = null;
+          if (pvpQueue.length > 0) {
+            startPvpMatch(pvpQueue.shift());
+          } else {
+            pullNextPlayer();
+          }
+          return;
+        }
         if (next === 'END' || next > 21) {
           finishCharacter();
           return;
@@ -1007,5 +1154,20 @@ finishCharacter = function () {
   const s = getComputedStats(currentPlayer);
   const rank = currentPlayer.meta.born ? getRankFromPower(s.total) : 'F';
   SoundEngine.playRank(rank);
-  if (rank === 'SSS' && safeGetStorage('roleta_png', true)) saveSssCard(currentPlayer, s);
+  if (rank === 'SSS' && currentPlayer.meta.born) {
+    sssHallOfFame.unshift({
+      username: currentPlayer.username,
+      power: s.total,
+      rank: 'SSS',
+      title: currentPlayer.meta.title !== 'Nenhum' ? currentPlayer.meta.title : currentPlayer.meta.race,
+      race: currentPlayer.meta.race,
+      savedAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      playerSnapshot: JSON.parse(JSON.stringify(currentPlayer)),
+      statsSnapshot: JSON.parse(JSON.stringify(s))
+    });
+    sssHallOfFame = sssHallOfFame.slice(0, 30);
+    safeSetStorage(STORAGE_SSS_KEY, sssHallOfFame);
+    renderSssHallOfFame();
+    if (safeGetStorage('roleta_png', true)) saveSssCard(currentPlayer, s);
+  }
 };

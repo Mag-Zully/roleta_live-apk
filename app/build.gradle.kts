@@ -6,7 +6,7 @@ android {
         applicationId = "com.roletalive.app"
         minSdk = 26
         targetSdk = 34 // 35 limitaria o serviço dataSync a 6h por dia
-        versionCode = 1; versionName = "1.0"
+        versionCode = 2; versionName = "1.0.2"
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }

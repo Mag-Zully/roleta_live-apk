@@ -308,7 +308,7 @@
         15: { name: 'Combate (Base)', statKey: 'COM', items: COM_SCALE },
         16: { name: 'E agora?', items: [
           { label: 'Você treina', action: 'train', rarity: 'Raro', customWeight: 22 },
-          { label: 'Luta contra alguém', action: 'fight', rarity: 'Épico', customWeight: 22 },
+          { label: 'Invadir um Universo', action: 'fight', rarity: 'Épico', customWeight: 22 },
           { label: 'Se alia a alguém', action: 'ally', rarity: 'Épico', customWeight: 20 },
           { label: 'Encontra uma namorada', action: 'gf', bonus: st(0,2,0,1,0), rarity: 'Lendário', customWeight: 12 },
           { label: 'Ganha novos poderes', action: 'more_power', rarity: 'Mítico', customWeight: 10 },
@@ -331,23 +331,86 @@
           { label: 'QI', trainKey: 'QI', bonus: st(0,0,0,3,0), rarity: 'Épico' },
           { label: 'Combate', trainKey: 'COM', bonus: st(0,0,0,0,2), rarity: 'Lendário' }
         ]},
-        19: { name: 'Quantos oponentes?', items: [
-          { label: '1 Oponente', winCom: 0, rarity: 'Comum' },
-          { label: '2 Oponentes', winCom: 1, rarity: 'Raro' },
-          { label: '3 Oponentes', winCom: 2, rarity: 'Épico' },
-          { label: '4 Oponentes', winCom: 3, rarity: 'Lendário' },
-          { label: '5 Oponentes', winCom: 4, rarity: 'Mítico' }
-        ]},
-        20: { name: 'Oponente(s)', items: [
-          { label: 'Tier S (Saitama/Goku/Gojo/Sukuna/Madara)', minPow: 85, maxPow: 105, rarity: 'Mítico' },
-          { label: 'Tier A (Naruto/Sasuke/Luffy/Kaido/Ichigo)', minPow: 60, maxPow: 84, rarity: 'Épico' },
-          { label: 'Tier B (Oponente Comum)', minPow: 30, maxPow: 59, rarity: 'Raro' }
+        '19_UNI': { name: 'Qual universo vai invadir?', items: [
+          { label: 'Naruto', rarity: 'Épico' },
+          { label: 'Dragon Ball', rarity: 'Mítico' },
+          { label: 'One Piece', rarity: 'Épico' },
+          { label: 'Jujutsu Kaisen', rarity: 'Lendário' },
+          { label: 'Bleach', rarity: 'Lendário' },
+          { label: 'Solo Leveling', rarity: 'Mítico' },
+          { label: 'Demon Slayer', rarity: 'Raro' },
+          { label: 'Attack on Titan', rarity: 'Raro' }
         ]},
         21: { name: 'Você ganha?', items: [
           { label: 'Sim! Vitória!', outcome: 'win', bonus: stAll(3), rarity: 'Lendário', customWeight: 55 },
           { label: 'Não (Sobreviveu)', outcome: 'survive', bonus: st(-1,-2,0,0,0), rarity: 'Raro', customWeight: 25 },
           { label: 'Não (Morreu!)', outcome: 'die', bonus: st(0,-2,0,0,0), rarity: 'Comum', customWeight: 20 }
         ]}
+      };
+
+      const ENEMY_UNIVERSES = {
+        'Naruto': [
+          { label: 'Gaara', power: 48, rarity: 'Raro' },
+          { label: 'Kakashi Hatake', power: 65, rarity: 'Épico' },
+          { label: 'Pain (Nagato)', power: 78, rarity: 'Épico' },
+          { label: 'Itachi Uchiha', power: 84, rarity: 'Lendário' },
+          { label: 'Sasuke Uchiha', power: 92, rarity: 'Lendário' },
+          { label: 'Naruto Uzumaki', power: 96, rarity: 'Mítico' },
+          { label: 'Madara Uchiha', power: 106, rarity: 'Mítico' }
+        ],
+        'Dragon Ball': [
+          { label: 'Piccolo', power: 68, rarity: 'Épico' },
+          { label: 'Freeza', power: 82, rarity: 'Lendário' },
+          { label: 'Vegeta', power: 95, rarity: 'Lendário' },
+          { label: 'Broly', power: 104, rarity: 'Mítico' },
+          { label: 'Goku', power: 112, rarity: 'Mítico' },
+          { label: 'Beerus', power: 125, rarity: 'Mítico' }
+        ],
+        'One Piece': [
+          { label: 'Sanji', power: 58, rarity: 'Raro' },
+          { label: 'Trafalgar Law', power: 70, rarity: 'Épico' },
+          { label: 'Roronoa Zoro', power: 78, rarity: 'Lendário' },
+          { label: 'Kaido', power: 94, rarity: 'Lendário' },
+          { label: 'Shanks', power: 98, rarity: 'Mítico' },
+          { label: 'Luffy Gear 5', power: 102, rarity: 'Mítico' }
+        ],
+        'Jujutsu Kaisen': [
+          { label: 'Megumi Fushiguro', power: 50, rarity: 'Raro' },
+          { label: 'Yuji Itadori', power: 66, rarity: 'Épico' },
+          { label: 'Toji Fushiguro', power: 76, rarity: 'Lendário' },
+          { label: 'Yuta Okkotsu', power: 86, rarity: 'Lendário' },
+          { label: 'Satoru Gojo', power: 102, rarity: 'Mítico' },
+          { label: 'Ryomen Sukuna', power: 106, rarity: 'Mítico' }
+        ],
+        'Bleach': [
+          { label: 'Ulquiorra', power: 72, rarity: 'Épico' },
+          { label: 'Byakuya Kuchiki', power: 76, rarity: 'Épico' },
+          { label: 'Kenpachi Zaraki', power: 88, rarity: 'Lendário' },
+          { label: 'Genryusai Yamamoto', power: 98, rarity: 'Mítico' },
+          { label: 'Sosuke Aizen', power: 104, rarity: 'Mítico' },
+          { label: 'Ichigo Kurosaki', power: 108, rarity: 'Mítico' }
+        ],
+        'Solo Leveling': [
+          { label: 'Cha Hae-In', power: 60, rarity: 'Raro' },
+          { label: 'Thomas Andre', power: 78, rarity: 'Épico' },
+          { label: 'Igris', power: 84, rarity: 'Lendário' },
+          { label: 'Beru', power: 88, rarity: 'Lendário' },
+          { label: 'Sung Jin-Woo', power: 110, rarity: 'Mítico' }
+        ],
+        'Demon Slayer': [
+          { label: 'Giyu Tomioka', power: 54, rarity: 'Raro' },
+          { label: 'Kyojuro Rengoku', power: 62, rarity: 'Épico' },
+          { label: 'Tanjiro Kamado', power: 70, rarity: 'Épico' },
+          { label: 'Kokushibo', power: 84, rarity: 'Lendário' },
+          { label: 'Muzan Kibutsuji', power: 92, rarity: 'Mítico' },
+          { label: 'Yoriichi Tsugikuni', power: 100, rarity: 'Mítico' }
+        ],
+        'Attack on Titan': [
+          { label: 'Reiner Braun', power: 42, rarity: 'Raro' },
+          { label: 'Mikasa Ackerman', power: 54, rarity: 'Épico' },
+          { label: 'Levi Ackerman', power: 66, rarity: 'Lendário' },
+          { label: 'Eren Yeager (Fundador)', power: 82, rarity: 'Lendário' }
+        ]
       };
 
       const ALLY_UNIVERSES = {
@@ -421,6 +484,20 @@
       };
 
       function getRouletteConfig(num) {
+        if (num === 'PVP_DUEL' && activePvpMatch) {
+          const { f1, f2 } = activePvpMatch;
+          return {
+            name: 'Duelo PvP Top Ranks',
+            items: [
+              { label: `🏆 ${f1.username}`, winner: f1, rarity: 'Mítico' },
+              { label: `🏆 ${f2.username}`, winner: f2, rarity: 'Mítico' },
+              { label: `⚡ Crítico ${f1.username}`, winner: f1, rarity: 'Lendário' },
+              { label: `⚡ Crítico ${f2.username}`, winner: f2, rarity: 'Lendário' },
+              { label: `🔥 Vitória ${f1.username}`, winner: f1, rarity: 'Épico' },
+              { label: `🔥 Vitória ${f2.username}`, winner: f2, rarity: 'Épico' }
+            ]
+          };
+        }
         if (num === '17_CHAR') {
           const uni = currentPlayer?.pendingAllyUniverse || 'Naruto';
           return {
@@ -428,25 +505,22 @@
             items: ALLY_UNIVERSES[uni] || ALLY_UNIVERSES['Naruto']
           };
         }
-        if (num === 16) {
-          const rounds = currentPlayer?.journeyRounds || 0;
-          const items = ROULETTES[16].items.map(it => {
-            if (it.action === 'retire') {
-              return { ...it, customWeight: 16 + rounds * 12 };
-            }
-            return it;
-          });
-          return { name: ROULETTES[16].name, items };
+        if (num === '20_CHAR') {
+          const uni = currentPlayer?.pendingFightUniverse || 'Naruto';
+          return {
+            name: `Inimigo (${uni})`,
+            items: ENEMY_UNIVERSES[uni] || ENEMY_UNIVERSES['Naruto']
+          };
         }
         if (num === 21 && currentPlayer?.pendingFight) {
-          const { myPower, oppPower } = currentPlayer.pendingFight;
-          const stronger = myPower > oppPower;
+          const { winChance } = currentPlayer.pendingFight;
+          const loseW = Math.max(8, 100 - winChance);
           return {
             name: ROULETTES[21].name,
             items: [
-              { label: 'Sim! Vitória!', outcome: 'win', bonus: stAll(3), rarity: 'Lendário', customWeight: stronger ? 72 : 35 },
-              { label: 'Não (Sobreviveu)', outcome: 'survive', bonus: st(-1,-2,0,0,0), rarity: 'Raro', customWeight: stronger ? 18 : 35 },
-              { label: 'Não (Morreu!)', outcome: 'die', bonus: st(0,-2,0,0,0), rarity: 'Comum', customWeight: stronger ? 10 : 30 }
+              { label: 'Sim! Vitória!', outcome: 'win', bonus: stAll(3), rarity: 'Lendário', customWeight: winChance },
+              { label: 'Não (Sobreviveu)', outcome: 'survive', bonus: st(-1,-2,0,0,0), rarity: 'Raro', customWeight: Math.round(loseW * 0.6) },
+              { label: 'Não (Morreu!)', outcome: 'die', bonus: st(0,-2,0,0,0), rarity: 'Comum', customWeight: Math.round(loseW * 0.4) }
             ]
           };
         }

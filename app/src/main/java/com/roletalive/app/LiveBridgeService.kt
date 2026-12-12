@@ -120,7 +120,15 @@ class LiveBridgeService : Service() {
                 val name = g.str(16).ifEmpty { "Rose" }
                 val ongoing = g.num(11) == 1L && m.num(9) == 0L
                 val fresh = allow("g:${u.id}:$name", 2500)
-                if (!ongoing || fresh) { Stats.gifts++; send("gift", u, name) }
+                if (!ongoing || fresh) {
+                    Stats.gifts++
+                    val low = name.lowercase()
+                    if ("dino" in low) {
+                        send("pvp_dino", u, name)
+                    } else {
+                        send("gift", u, name)
+                    }
+                }
             }
             "WebcastSocialMessage" -> {
                 val u = User(m.msg(2))

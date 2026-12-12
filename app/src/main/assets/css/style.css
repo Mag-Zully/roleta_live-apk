@@ -94,3 +94,7 @@
     ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); }
     ::-webkit-scrollbar-thumb { background: rgba(147, 51, 234, 0.45); border-radius: 3px; }
   
+.big-cat-title { font-size: 3.6rem !important; line-height: 1.05 !important; }
+.big-result-main { font-size: 3.4rem !important; line-height: 1.08 !important; }
+.big-result-lore { font-size: 1.75rem !important; line-height: 1.22 !important; }
+.big-queue-text { font-size: 1.65rem !important; }
