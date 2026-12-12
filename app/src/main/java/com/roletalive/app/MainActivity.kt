@@ -138,7 +138,7 @@ class MainActivity : Activity() {
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
             setOnClickListener {
-                if (Stats.running) stopService(Intent(this, LiveBridgeService::class.java)) else start()
+                if (Stats.running) stopService(Intent(this@MainActivity, LiveBridgeService::class.java)) else start()
             }
         }
         cfgCard.addView(lbl)
